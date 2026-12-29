@@ -140,6 +140,12 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
 
 ---
 
+## Direction Deep-Dive Series
+
+- **Series 01**: [VLM Blind Spots & Test-Time Enhancement](./series/01-vlm-blind-spots/) *(Chinese)* — 4 minimalist 3:4 posters, verified VLMBias / Perceval / Monet notes, and a 1-week single-GPU starter experiment.
+
+---
+
 ## 6-Page Minimalist Gallery Posters & PDF
 
 The repository includes a 6-page high-resolution minimalist gallery poster set (2700×3600 PNGs + merged PDF):
