@@ -20,7 +20,7 @@
   - [05 · 第一视角与轻量具身](#05--第一视角与轻量具身)
   - [06 · AI4Science 与专业场景视觉](#06--ai4science-与专业场景视觉)
 - [半年推进节奏与投稿时间窗](#半年推进节奏与投稿时间窗)
-- [系列图文（分方向精读）](#系列图文分方向精读)
+- [系列图文与从 0 到 1 Jupyter 实战代码（全 6 期）](#系列图文与从-0-到-1-jupyter-实战代码全-6-期)
 - [配套 6 页导读海报与高清 PDF](#配套-6-页导读海报与高清-pdf)
 
 ---
@@ -154,13 +154,18 @@
 
 ---
 
-## 系列图文（分方向精读）
+## 系列图文与从 0 到 1 Jupyter 实战代码（全 6 期）
 
-按六大方向逐期拆解一篇核心论文、补充近期进展，并给出单卡一周最小实验与起步题目：
+全部六个方向均已配套 **4 张极简纯白画廊导读海报（2700×3600）+ 7 步闯关式新手从 0 到 1 Jupyter 实验代码 + 保姆级实战手册**。所有代码默认采用 **100% 免审核公开权重**、内置国内镜像开关与免手动下载测试数据，单张免费 Colab T4 显卡即可完整跑通并导出 300-DPI 论文消融图：
 
-- **方向 01**：[VLM 盲区与测试时增强 — 模型认得出狗，却数不清腿](./series/01-vlm-blind-spots/)
-  - 含 4 张 3:4 高清导读图、`VLMs are Biased` / `Perceval` / `Monet` 核心数据表
-  - **新手从 0 到 1 实战代码**：[`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)（[一键在 Colab 打开](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)）+ 配套手册 [`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md)
+| 方向专题（含 4 张高清图） | 7 步从 0 到 1 实战 Notebook | 一键云端运行 | 保姆级实战手册 | 核心开源基座与显存占用 |
+| :--- | :--- | :---: | :---: | :--- |
+| **[01 · VLM 盲区与测试时增强](./series/01-vlm-blind-spots/)** | [`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md) | `Qwen3-VL-2B` + `Grounding DINO` (~5.5 GB) |
+| **[02 · 3D/4D 重建与几何表示](./series/02-3d-4d-geometry/)** | [`02_3D_4D_Geometry_ZeroToOne_Lab.ipynb`](./series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/02-3d-4d-geometry/TUTORIAL_0_TO_1.md) | `Depth-Anything-V2` + `TTT / Kabsch` (~1.2 GB) |
+| **[03 · 能力蒸馏与端侧小模型](./series/03-distillation-edge/)** | [`03_Distillation_Edge_ZeroToOne_Lab.ipynb`](./series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/03-distillation-edge/TUTORIAL_0_TO_1.md) | `DINOv2-Base` → `0.28M` 端侧学生 (~1.6 GB) |
+| **[04 · 物理光学与非 RGB 感知](./series/04-physics-non-rgb/)** | [`04_Physics_NonRGB_ZeroToOne_Lab.ipynb`](./series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/04-physics-non-rgb/TUTORIAL_0_TO_1.md) | `Depth-Anything-V2` + `DINOv2` (~1.4 GB) |
+| **[05 · 第一视角与轻量具身](./series/05-egocentric-embodied/)** | [`05_Egocentric_Embodied_ZeroToOne_Lab.ipynb`](./series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/05-egocentric-embodied/TUTORIAL_0_TO_1.md) | `DINOv2-Small` + 内置第一视角闭环 (~1.3 GB) |
+| **[06 · AI4Science 与专业场景视觉](./series/06-ai4science-domain/)** | [`06_AI4Science_Domain_ZeroToOne_Lab.ipynb`](./series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/06-ai4science-domain/TUTORIAL_0_TO_1.md) | `MedSAM` + `DINOv2` + `Mini-ACORN` (~1.9 GB) |
 
 ---
 

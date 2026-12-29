@@ -20,6 +20,7 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
   - [05 · Egocentric Vision & Lightweight Embodied AI](#05--egocentric-vision--lightweight-embodied-ai)
   - [06 · AI4Science & Domain-Specific Vision](#06--ai4science--domain-specific-vision)
 - [Six-Month Roadmap & Venue Calendar](#six-month-roadmap--venue-calendar)
+- [Zero-to-One Runnable Jupyter Labs & Deep-Dive Series](#zero-to-one-runnable-jupyter-labs--deep-dive-series)
 - [6-Page Minimalist Gallery Posters & PDF](#6-page-minimalist-gallery-posters--pdf)
 
 ---
@@ -140,9 +141,18 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
 
 ---
 
-## Direction Deep-Dive Series
+## Zero-to-One Runnable Jupyter Labs & Deep-Dive Series
 
-- **Series 01**: [VLM Blind Spots & Test-Time Enhancement](./series/01-vlm-blind-spots/) *(Chinese)* — 4 minimalist 3:4 posters, verified VLMBias / Perceval / Monet notes, plus a zero-to-one runnable Jupyter notebook ([`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) · [Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)) and step-by-step tutorial ([`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md)).
+Every single one of the six directions includes **4 minimalist pure-white gallery posters (2700×3600) + a 7-step beginner-friendly 0-to-1 Jupyter Lab + a step-by-step practical manual**. All notebooks use **100% public un-gated weights**, self-contained benchmark data/simulators, and run end-to-end on a single free Google Colab T4 GPU:
+
+| Direction Deep-Dive (4 Posters) | 7-Step Zero-to-One Jupyter Lab | One-Click Cloud Run | Step-by-Step Guide | Open Backbone & Peak T4 VRAM |
+| :--- | :--- | :---: | :---: | :--- |
+| **[01 · VLM Blind Spots & TTA](./series/01-vlm-blind-spots/)** | [`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md) | `Qwen3-VL-2B` + `Grounding DINO` (~5.5 GB) |
+| **[02 · 3D/4D Geometry & Recon](./series/02-3d-4d-geometry/)** | [`02_3D_4D_Geometry_ZeroToOne_Lab.ipynb`](./series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/02-3d-4d-geometry/TUTORIAL_0_TO_1.md) | `Depth-Anything-V2` + `TTT / Kabsch` (~1.2 GB) |
+| **[03 · Distillation & Edge Small Models](./series/03-distillation-edge/)** | [`03_Distillation_Edge_ZeroToOne_Lab.ipynb`](./series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/03-distillation-edge/TUTORIAL_0_TO_1.md) | `DINOv2-Base` → `0.28M` Edge Student (~1.6 GB) |
+| **[04 · Physical Optics & Non-RGB](./series/04-physics-non-rgb/)** | [`04_Physics_NonRGB_ZeroToOne_Lab.ipynb`](./series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/04-physics-non-rgb/TUTORIAL_0_TO_1.md) | `Depth-Anything-V2` + `DINOv2` (~1.4 GB) |
+| **[05 · Egocentric & Lightweight Embodied](./series/05-egocentric-embodied/)** | [`05_Egocentric_Embodied_ZeroToOne_Lab.ipynb`](./series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/05-egocentric-embodied/TUTORIAL_0_TO_1.md) | `DINOv2-Small` + Closed-Loop Env (~1.3 GB) |
+| **[06 · AI4Science & Domain Vision](./series/06-ai4science-domain/)** | [`06_AI4Science_Domain_ZeroToOne_Lab.ipynb`](./series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb) | [`TUTORIAL_0_TO_1.md`](./series/06-ai4science-domain/TUTORIAL_0_TO_1.md) | `MedSAM` + `DINOv2` + `Mini-ACORN` (~1.9 GB) |
 
 ---
 
