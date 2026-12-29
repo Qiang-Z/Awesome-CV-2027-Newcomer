@@ -142,7 +142,7 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
 
 ## Direction Deep-Dive Series
 
-- **Series 01**: [VLM Blind Spots & Test-Time Enhancement](./series/01-vlm-blind-spots/) *(Chinese)* — 4 minimalist 3:4 posters, verified VLMBias / Perceval / Monet notes, and a 1-week single-GPU starter experiment.
+- **Series 01**: [VLM Blind Spots & Test-Time Enhancement](./series/01-vlm-blind-spots/) *(Chinese)* — 4 minimalist 3:4 posters, verified VLMBias / Perceval / Monet notes, plus a zero-to-one runnable Jupyter notebook ([`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) · [Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)) and step-by-step tutorial ([`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md)).
 
 ---
 

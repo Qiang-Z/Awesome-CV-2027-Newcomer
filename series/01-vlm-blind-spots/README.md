@@ -5,6 +5,16 @@
 **模型认得出狗，却数不清腿。**  
 本篇是「2027 CV 方向系列」的第一期，围绕 **VLM 盲区与测试时增强**，精读 *Vision Language Models are Biased* (ICLR 2026)，并结合 CVPR 2026 的 *Perceval* 与 *Monet*，给出一份单卡可跑通的一周最小实验和三个起步选题。
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)
+
+### 新手从 0 到 1 上手代码与文档（单张免费 T4 可跑通）
+
+| 文件 | 用途说明 |
+| :--- | :--- |
+| [`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) | **7 步闯关式 Jupyter 实验代码**：涵盖 `Qwen3-VL-2B` 单图/批量评测、错例归档、`GroundingDINO` 自动抠图计数（可选 `SAM 3`）、免训练视觉对比解码（VCD）、Mini-Perceval 声明核查重生成、效率账导出与自定义数据集模板 |
+| [`TUTORIAL_0_TO_1.md`](./TUTORIAL_0_TO_1.md) | **新手从 0 到 1 实战手册**：Colab / AutoDL 国内镜像 / 本地 Conda 三套环境搭建、指标白话拆解、如何深化成独立小论文及 6 个常见报错急救表 |
+| [`requirements.txt`](./requirements.txt) | 本地或 AutoDL 服务器一键安装依赖清单 |
+
 ---
 
 ## 图文预览（3:4 高清 · 2700×3600）

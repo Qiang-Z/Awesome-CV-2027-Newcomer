@@ -158,7 +158,9 @@
 
 按六大方向逐期拆解一篇核心论文、补充近期进展，并给出单卡一周最小实验与起步题目：
 
-- **方向 01**：[VLM 盲区与测试时增强 — 模型认得出狗，却数不清腿](./series/01-vlm-blind-spots/)（4 张 3:4 高清图 · VLMs are Biased / Perceval / Monet · 一周实验清单）
+- **方向 01**：[VLM 盲区与测试时增强 — 模型认得出狗，却数不清腿](./series/01-vlm-blind-spots/)
+  - 含 4 张 3:4 高清导读图、`VLMs are Biased` / `Perceval` / `Monet` 核心数据表
+  - **新手从 0 到 1 实战代码**：[`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)（[一键在 Colab 打开](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)）+ 配套手册 [`TUTORIAL_0_TO_1.md`](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md)
 
 ---
 
