@@ -108,3 +108,25 @@ git clone https://github.com/spikelab-jhu/Match-Any-Events.git
 4. **分焦平面（DoFP）偏振相机马赛克图怎么拆成 4 张图？**：Sony IMX250MZR 每 $2\times2$ 像素块依次排列 `[90°, 45°; 135°, 0°]`（具体顺序查相机手册），用切片 `raw[0::2, 0::2]` 等拆出四通道并双线性插值对齐即可送入 `Step 7.1`。
 5. **事件流时间戳单位不一致（微秒 vs 秒）？**：先做最小–最大归一化 `t_norm = (t - t.min()) / (t.max() - t.min() + 1e-8)` 映射到 `[0, 1]`，再调用 `events_to_multiscale_timesurface`，与硬件时钟频率彻底解耦。
 6. **国内网络拉取 Hugging Face 基座超时？**：将 `Step 0.1` 的 `USE_HF_MIRROR = True` 打开后重启内核运行即可。
+
+---
+
+## 七、物理光学与表面法线评测公式速查卡及审稿防御指南
+
+### 1. 论文必写物理成像方程与评价指标公式
+- **四向线性偏振斯托克斯参量解算**：
+  $$S_0 = \frac{I_0 + I_{45} + I_{90} + I_{135}}{2}, \quad S_1 = I_0 - I_{90}, \quad S_2 = I_{45} - I_{135}$$
+  $$\mathrm{DoLP} = \frac{\sqrt{S_1^2 + S_2^2}}{S_0} \in [0, 1], \qquad \mathrm{AoLP} = \frac{1}{2}\operatorname{atan2}(S_2, S_1) \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$$
+- **表面法线国际通用四项指标**（设前景有效像素集合为 $\Omega$，单位预测法线 $\hat{\mathbf{n}}_p$，单位真值法线 $\mathbf{n}_p^*$）：
+  $$e_p = \arccos\!\big(\operatorname{clip}(\hat{\mathbf{n}}_p^\top \mathbf{n}_p^*, -1, 1)\big) \times \frac{180^\circ}{\pi}$$
+  论文表格固定并列汇报：**`Mean Angular Error (MAE °) ↓`**、**`Median (°) ↓`**、**`RMSE (°) ↓`** 以及内点百分比 **`% < 11.25° ↑ / % < 22.5° ↑ / % < 30° ↑`**。
+
+### 2. 标准递进消融表与审稿人高频追问防御
+- **测试时物理引导标准四行消融表**：
+  1. `Frozen RGB Backbone Only`（如 `Depth-Anything-V2 / Lotus-v2 / MoGe-2` 直接预测）
+  2. `+ Diffuse AoLP Azimuth Loss Only`（不区分镜面高光 $90^\circ$ 跳变，证明高光区会出现环状伪影）
+  3. `+ Specular-Aware AoLP + RGB Hemisphere Prior`（消除高光 $90^\circ$ 跳变与 $180^\circ$ 凹凸翻转歧义）
+  4. `+ Fresnel DoLP Zenith Consistency + Edge-Aware TV (Full Ours)`（天顶角与方位角完整物理闭合）。
+- **审稿人高频追问防御**：
+  - **Q1**：“电介质菲涅尔方程假设折射率 $\eta = 1.5$，如果真实场景里既有塑料（$\eta \approx 1.46$）、玻璃（$\eta \approx 1.52$）又有金属导体（复折射率）怎么办？” → **回答**：① 在 `1.33 ~ 1.65` 常见电介质区间做 $\eta$ 敏感性消融，证明法线天顶角对 $\eta$ 微小波动非常鲁棒（误差变化 `< 0.4°`）；② 对金属高导电区，主要依靠偏振方位角 $\mathrm{AoLP}$ 约束（方位角与折射率数值无关！）并自适应调低漫反射 $\mathrm{DoLP}$ 项权重。
+  - **Q2**：“测试时逐图梯度优化需要几十毫秒到几百毫秒，能否做到实时？” → **回答**：可进一步用测试时物理优化好的伪真值，在单卡上反向蒸馏一个轻量前馈偏振残差修正头（把 70 步迭代摊销为 1 次 `5 ms` 前馈推理），兼顾零标注物理准确性与实时帧率！

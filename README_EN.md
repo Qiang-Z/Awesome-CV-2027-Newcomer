@@ -4,7 +4,9 @@
 
 A curated research guide, 26 verified top-venue papers (CVPR/ECCV/NeurIPS/ICLR 2026), and single-GPU entry strategies for computer vision newcomers entering the field in 2027.
 
-This repository focuses on **how resource-constrained labs (1–2 consumer GPUs) can avoid foundation-model scaling races and carve out publishable, high-impact research problems**. All paper, project page, and code links below have been individually verified.
+This repository focuses on **how resource-constrained labs (1–2 consumer GPUs) can avoid foundation-model scaling races and carve out publishable, high-impact research problems**. All paper, project page, and code links below have been individually verified, and every direction ships with a **7-step 0-to-1 runnable Jupyter Lab** using 100% public un-gated weights.
+
+> **Newcomer Playbook**: Read [**`BEGINNER_RESEARCH_PLAYBOOK.md`**](./BEGINNER_RESEARCH_PLAYBOOK.md) *(Chinese)* for a 3-minute direction decision matrix, public benchmark & metric cheat sheets, the 4 standard paper experiment table templates, and an 8-point pre-submission self-audit checklist.
 
 ---
 
@@ -61,48 +63,52 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
 ### 01 · VLM Blind Spots & Test-Time Enhancement
 *Models can see, yet frequently misperceive.*
 
-- **Open-Source Starters**: [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [InternVL3.5](https://github.com/OpenGVLab/InternVL)
+- **Open-Source Starters**: [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [InternVL3.5](https://github.com/OpenGVLab/InternVL) · [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) · [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)
 - **Representative Papers**:
-  - **Vision Language Models are Biased** *(ICLR 2026)* — Shows frontier VLMs heavily rely on language priors over visual evidence. [[arXiv]](https://arxiv.org/abs/2505.23941) [[Project]](https://vlmsarebiased.github.io/) [[Code]](https://github.com/anvo25/vlms-are-biased)
-  - **Improving Vision-language Models with Perception-centric Process Reward Models** *(CVPR 2026)* — Uses perception-focused process rewards to suppress visual hallucination. [[arXiv]](https://arxiv.org/abs/2604.24583) [[Code]](https://github.com/RUCAIBox/Perceval)
+  - **Vision Language Models are Biased** *(ICLR 2026)* — Shows frontier VLMs drop from `100%` to `17.05%` on counterfactual counting (`75.70%` errors match memorized priors). [[arXiv]](https://arxiv.org/abs/2505.23941) [[Project]](https://vlmsarebiased.github.io/) [[Code]](https://github.com/anvo25/vlms-are-biased)
+  - **Improving Vision-language Models with Perception-centric Process Reward Models (Perceval)** *(CVPR 2026)* — Claim-level visual verification and token-level error truncation at test time. [[arXiv]](https://arxiv.org/abs/2604.24583) [[Code]](https://github.com/RUCAIBox/Perceval)
   - **Monet: Reasoning in Latent Visual Space Beyond Images and Language** *(CVPR 2026)* — Performs visual reasoning in continuous latent space beyond text-only CoT. [[arXiv]](https://arxiv.org/abs/2511.21395) [[Code]](https://github.com/NOVAglow646/Monet)
-- **Single-GPU Entry**: Freeze a 2B–7B open VLM and target concrete perceptual blind spots (counting, occlusion, spatial orientation) via training-free decoding calibration or lightweight reward alignment.
+- **Public Benchmarks & Core Metrics**: `VLMBias` (`anvo25/vlms-are-biased`), `MMVP`, `HallusionBench`, `POPE`, `CountBench`; report **`Accuracy (%) ↑`**, **`Bias Rate (%) ↓`**, and **`Latency (ms/img) ↓`**.
+- **Single-GPU Entry & 0→1 Lab**: Freeze a 2B–8B open VLM and target perceptual blind spots via spatial crop-then-count, contrastive decoding, or claim verification → [Series 01](./series/01-vlm-blind-spots/) · [`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)).
 
 ---
 
 ### 02 · 3D/4D Reconstruction & Geometric Representation
 *From pixels to interactive worlds.*
 
-- **Open-Source Starters**: [VGGT](https://github.com/facebookresearch/vggt) · [DUSt3R](https://github.com/naver/dust3r) · [gsplat](https://github.com/nerfstudio-project/gsplat) · [TRELLIS.2](https://github.com/microsoft/TRELLIS.2)
+- **Open-Source Starters**: [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) · [VGGT](https://github.com/facebookresearch/vggt) · [DUSt3R](https://github.com/naver/dust3r) · [gsplat](https://github.com/nerfstudio-project/gsplat) · [TRELLIS.2](https://github.com/microsoft/TRELLIS.2)
 - **Representative Papers** *(see also `D4RT`, `O-Voxel`, `SAM 3D`, `Heat Kernel Textures` above)*:
-  - **ZipMap: Linear-Time Stateful 3D Reconstruction via Test-Time Training** *(CVPR 2026)* — Linear-time streaming 3D reconstruction via test-time training. [[arXiv]](https://arxiv.org/abs/2603.04385) [[Project]](https://haian-jin.github.io/ZipMap/) [[Code]](https://github.com/haian-jin/ZipMap)
+  - **ZipMap: Linear-Time Stateful 3D Reconstruction via Test-Time Training** *(CVPR 2026)* — Compresses 700+ views in `<10s` via $O(N)$ stateful TTT fast weights (`>20×` faster than $O(N^2)$ attention). [[arXiv]](https://arxiv.org/abs/2603.04385) [[Project]](https://haian-jin.github.io/ZipMap/) [[Code]](https://github.com/haian-jin/ZipMap)
   - **LSRM: High-Fidelity Object-Centric Reconstruction via Scaled Context Windows** *(ECCV 2026 HM · Meta)* — High-fidelity sparse reconstruction with scaled context windows. [[arXiv]](https://arxiv.org/abs/2604.05182) [[Project]](https://lzqsd.github.io/LSRM.github.io/) [[Code]](https://github.com/facebookresearch/Large-Sparse-Reconstruction-Model)
-  - **FunRec: Reconstructing Functional 3D Scenes from Egocentric Interaction Videos** *(CVPR 2026)* — Reconstructs articulated, interactable 3D scenes from first-person videos. [[arXiv]](https://arxiv.org/abs/2604.05621) [[Project]](https://functionalscenes.github.io/)
-- **Single-GPU Entry**: Skip training general 4D foundations. Build on `DUSt3R` or `gsplat` to tackle specular/textureless completion, articulated object recovery from everyday videos, or cleaner geometric primitives.
+  - **FunRec: Reconstructing Functional 3D Scenes from Egocentric Interaction Videos** *(CVPR 2026)* — Reconstructs articulated URDF/USD scenes (`+50 mIoU`, `5–10×` lower joint error) from everyday interaction videos. [[arXiv]](https://arxiv.org/abs/2604.05621) [[Project]](https://functionalscenes.github.io/)
+- **Public Benchmarks & Core Metrics**: `NYUv2`, `ETH3D`, `7-Scenes`, `DTU`, `PartNet-Mobility`; report **`AbsRel ↓ / RMSE ↓ / δ < 1.25 ↑`**, **`Chamfer Distance ↓`**, **`Hinge Axis Err (°) ↓`**, and **`FPS ↑`**.
+- **Single-GPU Entry & 0→1 Lab**: Tackle specular/textureless geometric refinement, linear-time stateful streaming, or articulated hinge recovery → [Series 02](./series/02-3d-4d-geometry/) · [`02_3D_4D_Geometry_ZeroToOne_Lab.ipynb`](./series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb)).
 
 ---
 
 ### 03 · Capability Distillation & Edge Small Models
 *Foundation-model capability at edge-model cost.*
 
-- **Open-Source Starters**: [DINOv3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) · [FLUX](https://github.com/black-forest-labs/flux)
+- **Open-Source Starters**: [DINOv2](https://github.com/facebookresearch/dinov2) · [DINOv3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) · [FLUX](https://github.com/black-forest-labs/flux)
 - **Representative Papers** *(see also `ChordEdit` above)*:
-  - **DrivePI: Spatial-aware 4D MLLM for Unified Autonomous Driving Understanding, Perception, Prediction and Planning** *(CVPR 2026)* — A 0.5B spatial-aware 4D model outperforms 7B general models. [[arXiv]](https://arxiv.org/abs/2512.12799) [[Code]](https://github.com/happinesslz/DrivePI)
-  - **GenieDrive: Towards Physics-Aware Driving World Model with 4D Occupancy Guided Video Generation** *(CVPR 2026)* — Physics-aware driving world model at 3.47M parameters and 41 FPS. [[arXiv]](https://arxiv.org/abs/2512.12751) [[Code]](https://github.com/Huster-YZY/GenieDrive)
-  - **Fast-ThinkAct: Efficient Vision-Language-Action Reasoning via Verbalizable Latent Planning** *(CVPR 2026)* — Distills CoT into compact latent planning, cutting latency by 89.3%. [[arXiv]](https://arxiv.org/abs/2601.09708) [[Project]](https://jasper0314-huang.github.io/fast-thinkact/)
-- **Single-GPU Entry**: Use frozen large models as feature teachers or pseudo-labelers to distill multi-megabyte specialized edge networks or design dynamic token pruning on 1–2 GPUs.
+  - **DrivePI: Spatial-aware 4D MLLM for Unified Autonomous Driving Understanding, Perception, Prediction and Planning** *(CVPR 2026)* — A `0.5B` spatial-aware 4D model beats `7B` general models (`+2.5%` QA, `-70%` collision rate). [[arXiv]](https://arxiv.org/abs/2512.12799) [[Code]](https://github.com/happinesslz/DrivePI)
+  - **GenieDrive: Towards Physics-Aware Driving World Model with 4D Occupancy Guided Video Generation** *(CVPR 2026)* — Compact tri-plane world model at `3.47M` parameters and `41 FPS`. [[arXiv]](https://arxiv.org/abs/2512.12751) [[Code]](https://github.com/Huster-YZY/GenieDrive)
+  - **Fast-ThinkAct: Efficient Vision-Language-Action Reasoning via Verbalizable Latent Planning** *(CVPR 2026)* — Distills CoT into compact latent planning, cutting latency by `89.3%`. [[arXiv]](https://arxiv.org/abs/2601.09708) [[Project]](https://jasper0314-huang.github.io/fast-thinkact/)
+- **Public Benchmarks & Core Metrics**: `Beans` / `PlantVillage`, `CUB-200`, `Cityscapes`, `MVTec-AD`; report **`Top-1 Acc / mIoU ↑`**, deploy **`Params (M) ↓`**, **`FLOPs ↓`**, **`Peak VRAM ↓`**, and GPU/CPU **`FPS ↑`**.
+- **Single-GPU Entry & 0→1 Lab**: Distill frozen `DINOv2` into `<0.5M` edge networks, prune background tokens, or compress multi-step trajectories → [Series 03](./series/03-distillation-edge/) · [`03_Distillation_Edge_ZeroToOne_Lab.ipynb`](./series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb)).
 
 ---
 
 ### 04 · Physical Optics & Non-RGB Perception
 *Rich signals beyond standard RGB.*
 
-- **Open-Source Starters**: [SAM 3](https://github.com/facebookresearch/sam3) · [DINOv3](https://github.com/facebookresearch/dinov3) · [Event-based Vision Resources](https://github.com/uzh-rpg/event-based_vision_resources)
+- **Open-Source Starters**: [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) · [DINOv2/v3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Event-based Vision Resources](https://github.com/uzh-rpg/event-based_vision_resources)
 - **Representative Papers**:
-  - **Poppy: Polarization-based Plug-and-Play Guidance for Enhancing Monocular Normal Estimation** *(ECCV 2026 HM · Stony Brook)* — Training-free polarization consistency guidance reducing MAE by 23–26% (synthetic) and 6–16% (real). [[arXiv]](https://arxiv.org/abs/2603.27891) [[Project]](https://irnkim.github.io/poppy/) [[Code]](https://github.com/irnkim/poppy)
-  - **Match-Any-Events: Zero-Shot Motion-Robust Feature Matching Across Wide Baselines for Event Cameras** *(ECCV 2026)* — Zero-shot wide-baseline matching for event cameras. [[arXiv]](https://arxiv.org/abs/2604.18744) [[Code]](https://github.com/spikelab-jhu/Match-Any-Events)
+  - **Poppy: Polarization-based Plug-and-Play Guidance for Enhancing Monocular Normal Estimation** *(ECCV 2026 Oral & HM · Stony Brook)* — Training-free Stokes-Fresnel polarization guidance reducing MAE by `23–26%` (synthetic) and `6–16%` (real). [[arXiv]](https://arxiv.org/abs/2603.27891) [[Project]](https://irnkim.github.io/poppy/) [[Code]](https://github.com/irnkim/poppy)
+  - **Match-Any-Events: Zero-Shot Motion-Robust Feature Matching Across Wide Baselines for Event Cameras** *(ECCV 2026 · JHU / UPenn)* — Multi-timescale sparse event matching achieving `+37.7%` over prior event matchers. [[arXiv]](https://arxiv.org/abs/2604.18744) [[Code]](https://github.com/spikelab-jhu/Match-Any-Events)
   - **HorizonRelight: Relighting Long-horizon Videos Consistently via Diffusion Transformers** *(ECCV 2026 · NVIDIA)* — Long-horizon temporally consistent video relighting. [[arXiv]](https://arxiv.org/abs/2606.29095) [[Project]](https://research.nvidia.com/labs/sil/projects/horizonrelight/)
-- **Single-GPU Entry**: No optical hardware required—use public event, thermal, or polarization datasets and encode imaging physics as training-free constraints or lightweight adapters on frozen `SAM` / `DINO` backbones.
+- **Public Benchmarks & Core Metrics**: `DiLiGenT-Pi / DeepSfP / PISR / NeRSP` (polarization), `DSEC / MVSEC` (events), `LLVIP / M3FD` (thermal); report **`Normal MAE (°) ↓ / % < 11.25° ↑`** and **`MMA@1–3px (%) ↑`**.
+- **Single-GPU Entry & 0→1 Lab**: Use physical forward simulation + public benchmarks to guide frozen RGB backbones without buying hardware → [Series 04](./series/04-physics-non-rgb/) · [`04_Physics_NonRGB_ZeroToOne_Lab.ipynb`](./series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb)).
 
 ---
 
@@ -112,22 +118,24 @@ This repository focuses on **how resource-constrained labs (1–2 consumer GPUs)
 - **Open-Source Starters**: [LeRobot](https://github.com/huggingface/lerobot) · [OpenVLA](https://github.com/openvla/openvla) · [Ego-Exo4D](https://github.com/facebookresearch/Ego4d)
 - **Representative Papers** *(see also `NitroGen` above)*:
   - **VIRAL: Visual Sim-to-Real at Scale for Humanoid Loco-Manipulation** *(CVPR 2026 · NVIDIA)* — Scalable visual sim-to-real transfer for humanoid loco-manipulation. [[arXiv]](https://arxiv.org/abs/2511.15200) [[Project]](https://viral-humanoid.github.io/) [[Code]](https://github.com/NVlabs/GR00T-VisualSim2Real)
-  - **EgoEdit: Dataset, Real-Time Streaming Model, and Benchmark for Egocentric Video Editing** *(CVPR 2026 · Snap Research)* — Single-GPU real-time streaming egocentric video editing and 100k dataset. [[arXiv]](https://arxiv.org/abs/2512.06065) [[Code]](https://github.com/snap-research/EgoEdit)
+  - **EgoEdit: Dataset, Real-Time Streaming Model, and Benchmark for Egocentric Video Editing** *(CVPR 2026 · Snap Research)* — Single-GPU real-time streaming egocentric video editing and `100k` hand-preserving dataset. [[arXiv]](https://arxiv.org/abs/2512.06065) [[Code]](https://github.com/snap-research/EgoEdit)
   - **XR-Poser: Accurate Egocentric Human Motion Estimation for AR/VR** *(CVPR 2026)* — Occlusion-robust egocentric 3D body pose estimation for AR/VR. [[Publications]](https://filipmrc.github.io/publications/)
-- **Single-GPU Entry**: Without expensive robot hardware, work on occluded hand-object interaction and affordance prediction using `Ego-Exo4D`, or visual token compression and inference acceleration for `OpenVLA` in open simulators.
+- **Public Benchmarks & Core Metrics**: `Ego-Exo4D / HOI4D / EPIC-KITCHENS / OakInk2`, `LeRobot PushT / ALOHA Sim / LIBERO`; report **`Mean L2 (px) ↓ / PCK ↑`**, **`Success Rate (%) ↑`**, and **`Control Freq (Hz) ↑`**.
+- **Single-GPU Entry & 0→1 Lab**: Build streaming occlusion-robust affordance memory, VLA token pruning + action chunking, and visual sim-to-real transfer → [Series 05](./series/05-egocentric-embodied/) · [`05_Egocentric_Embodied_ZeroToOne_Lab.ipynb`](./series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb)).
 
 ---
 
 ### 06 · AI4Science & Domain-Specific Vision
 *Where general-purpose models fail most.*
 
-- **Open-Source Starters**: [MedSAM](https://github.com/bowang-lab/MedSAM) · [SAM 3](https://github.com/facebookresearch/sam3) · [FineVision](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
-- **Representative Papers** *(see also `MOVEBENCH` above)*:
-  - **Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling** *(NeurIPS 2026 Best Paper)* — Uncertainty-aware human-in-the-loop review and statistical occupancy modeling. [[arXiv]](https://arxiv.org/abs/2609.25657) [[Code]](https://github.com/timmh/acorn)
+- **Open-Source Starters**: [MedSAM](https://github.com/bowang-lab/MedSAM) (`flaviagiammarino/medsam-vit-base`) · [SAM 3](https://github.com/facebookresearch/sam3) · [FineVision](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
+- **Representative Papers** *(see also `MoveBench` above)*:
+  - **Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling (ACORN)** *(NeurIPS 2026 Best Paper)* — Allocates human expert review by downstream scientific information gain to debias survey estimates. [[arXiv]](https://arxiv.org/abs/2609.25657) [[Code]](https://github.com/timmh/acorn)
   - **MDAE: Masked-Diffusion Autoencoders for 3D Medical Vision Representation Learning** *(CVPR 2026)* — Concurrent spatial masking and diffusion denoising for 3D medical volumes. [[PDF]](https://openaccess.thecvf.com/content/CVPR2026/papers/Tu_Masked-Diffusion_Autoencoders_for_3D_Medical_Vision_Representation_Learning_CVPR_2026_paper.pdf) [[Project]](https://jiachentu.github.io/MDAE/)
-  - **Zoom-IQA: Image Quality Assessment with Reliable Region-Aware Reasoning** *(ECCV 2026)* — Region-aware reliable reasoning for image quality assessment. [[arXiv]](https://arxiv.org/abs/2601.02918) [[Code]](https://github.com/EthanLiang99/Zoom-IQA)
-  - **FineVision: Open Data Is All You Need** *(NeurIPS 2026 Best Paper · HuggingFaceM4)* — 24M curated, deduplicated open multimodal corpus. [[arXiv]](https://arxiv.org/abs/2510.17269) [[Dataset]](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
-- **Single-GPU Entry**: Combine domain data (medical, agricultural, industrial inspection) with frozen foundation models to solve unsupervised cross-domain calibration, fine-structure preservation, or uncertainty-calibrated review.
+  - **Zoom-IQA: Image Quality Assessment with Reliable Region-Aware Reasoning** *(ECCV 2026)* — Uncertainty-aware, region-zoom reasoning with `KL-Coverage` RL. [[arXiv]](https://arxiv.org/abs/2601.02918) [[Code]](https://github.com/EthanLiang99/Zoom-IQA)
+  - **FineVision: Open Data Is All You Need** *(NeurIPS 2026 Best Paper · HuggingFaceM4)* — `24M` curated, decontaminated open multimodal samples across `185` subsets. [[arXiv]](https://arxiv.org/abs/2510.17269) [[Dataset]](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
+- **Public Benchmarks & Core Metrics**: `ISIC / Kvasir-SEG / ACDC` (medical), `PlantDoc / Beans / iWildCam / MoveBench` (agri & ecology); report **`Dice (%) ↑ / IoU (%) ↑`**, **`Scientific Parameter RMSE ↓`**, and **`10-Shot Acc (%) ↑`**.
+- **Single-GPU Entry & 0→1 Lab**: Combine domain imagery with test-time bias-field/entropy calibration, targeted expert review (`Mini-ACORN`), and dual mask-diffusion SSL → [Series 06](./series/06-ai4science-domain/) · [`06_AI4Science_Domain_ZeroToOne_Lab.ipynb`](./series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb) ([Open in Colab](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb)).
 
 ---
 

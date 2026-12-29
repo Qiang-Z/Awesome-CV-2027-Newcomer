@@ -151,3 +151,22 @@ python -m lmms_eval \
 6. **换成我自己的图片（`Step 7`）后，`GroundingDINO` 一个框都没检出来怎么办？**  
    - **原因**：`labels.csv` 里的 `target_phrase` 写得太抽象或用了中文（GroundingDINO 文本编码器只认识英文短名词）。  
    - **解决**：`target_phrase` 务必使用简短具体的英文名词短语（例如 `"orange fruit"`、`"cell"`、`"screw"`、`"leaf spot"`），并把 `threshold` 从 `0.25` 适当调低到 `0.15`。
+
+---
+
+## 七、核心评测指标数学公式与审稿人高频追问防御指南
+
+### 1. 论文实验章节必写指标公式
+设反事实测试集共有 $N$ 条样本，第 $i$ 条样本的真实视觉标签为 $y_i^*$，互联网常识先验记忆值为 $b_i$（且满足反事实条件 $b_i \neq y_i^*$），模型解析后的预测答案为 $\hat{y}_i$：
+
+$$\mathrm{Accuracy} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{I}(\hat{y}_i = y_i^*) \uparrow, \qquad \mathrm{Bias\ Rate} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{I}(\hat{y}_i = b_i) \downarrow$$
+
+- **非偏置随机错误率（Unbiased Error Rate）**：$\mathrm{Err}_{\mathrm{other}} = 1 - \mathrm{Accuracy} - \mathrm{Bias\ Rate}$。写论文分析时把错题拆成 `Bias Rate`（背常识错）与 `Other Error`（真没看清错）画堆叠柱状图，审稿人一眼就能看清你的方法到底是在“去语言先验”还是在“提升局部感知分辨率”！
+
+### 2. 审稿人最常提的 3 个尖锐问题（Rebuttal 提前备好）
+- **追问 Q1**：“你们的方法在反事实改图上涨了这么多点，会不会损害模型在正常原图（`original` split）或常规通用问答基准（如 `MMStar /SEED-Bench`）上的准确率（即矫枉过正 Over-correction）？”
+  - **防御设计**：主实验表必须同时保留 **`Original Acc ↑`、`Counterfactual Acc ↑` 与 `Harmonic Mean (调和平均) ↑`** 三列！证明你的方法在原图上掉点 `< 1%`，而在反事实图上暴涨 `+20%`。
+- **追问 Q2**：“外接 `GroundingDINO` 裁剪加了一套检测模型，这算不算拼模型的不公平对比？”
+  - **防御设计**：① 在 `Params` 与 `Peak VRAM` 列坦诚加上 `GroundingDINO-Tiny` 的 `0.17B` 开销；② 增加一组“用 `Qwen3-VL` 自己的 Grounding 坐标输出自裁剪（Self-Crop）”作为纯单模型对照，把“架构贡献”与“外部检测器贡献”彻底拆干净。
+- **追问 Q3**：“视觉对比解码（VCD）的模糊半径 $\sigma$ 和对比系数 $\alpha$ 是不是在测试集上精调出来的？”
+  - **防御设计**：在消融章节画一张 $3 \times 4$ 热力表（$\sigma \in \{8, 14, 20\} \times \alpha \in \{0.25, 0.5, 0.75, 1.0\}$），展示整个平坦高分区域均显著高于基线。

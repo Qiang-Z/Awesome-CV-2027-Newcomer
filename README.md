@@ -4,7 +4,9 @@
 
 给 2027 年计算机视觉（CV）科研新人的选题思考、26 篇顶会代表论文导读与单卡普通人切入指南。
 
-本仓库整理自实验室一线选题笔记，聚焦于**算力有限（1–2 张消费级 GPU）的普通课题组如何避开千卡底座内卷，在大模型时代找到能跑通、能发顶会/顶刊的真实切口**。仓库内所有论文、项目页与开源代码链接均已逐一联网核验。
+本仓库整理自实验室一线选题笔记，聚焦于**算力有限（1–2 张消费级 GPU）的普通课题组如何避开千卡底座内卷，在大模型时代找到能跑通、能发顶会/顶刊的真实切口**。仓库内所有论文、项目页与开源代码链接均已逐一联网核验，并配套了全部 6 个方向免申请权重即可跑通的 **7 步从 0 到 1 Jupyter 实验代码与实战手册**。
+
+> **新手起步必读**：[**《第一篇视觉论文实战指南 (BEGINNER_RESEARCH_PLAYBOOK.md)》**](./BEGINNER_RESEARCH_PLAYBOOK.md) —— 含 **3 分钟按硬件/背景选方向决策表**、**六大方向公开标准数据集与核心指标全景表**、**顶会/一区 SCI 四张标准实验表设计模板** 及 **投稿前 8 条防拒稿硬伤自检清单**。
 
 ---
 
@@ -61,48 +63,56 @@
 ### 01 · VLM 盲区与测试时增强
 *模型会看，但常常看错*
 
-- **开源起步**：[Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [InternVL3.5](https://github.com/OpenGVLab/InternVL)
+- **开源起步**：[Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [InternVL3.5](https://github.com/OpenGVLab/InternVL) · [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) · [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)
 - **代表论文**：
-  - **Vision Language Models are Biased** *(ICLR 2026)* — 揭示主流 VLM 严重依赖语言先验而非真实视觉证据。 [[arXiv]](https://arxiv.org/abs/2505.23941) [[Project]](https://vlmsarebiased.github.io/) [[Code]](https://github.com/anvo25/vlms-are-biased)
-  - **Improving Vision-language Models with Perception-centric Process Reward Models** *(CVPR 2026)* — 用面向视觉感知的过程奖励模型纠正推理幻觉。 [[arXiv]](https://arxiv.org/abs/2604.24583) [[Code]](https://github.com/RUCAIBox/Perceval)
-  - **Monet: Reasoning in Latent Visual Space Beyond Images and Language** *(CVPR 2026)* — 在隐空间中进行连续视觉推理，摆脱纯文本思维链局限。 [[arXiv]](https://arxiv.org/abs/2511.21395) [[Code]](https://github.com/NOVAglow646/Monet)
-- **普通人怎么做**：这几篇说明 VLM 常靠语言常识“猜图”，纠偏比扩参更有效。别碰预训练，直接冻结 2B–7B 开源模型，针对计数、遮挡或方位错觉做免训练解码校准或小样本奖励对齐，单卡就能跑通。
+  - **Vision Language Models are Biased** *(ICLR 2026)* — 揭示 5 个前沿 VLM 在反事实图像计数上准确率从 `100%` 暴跌至 `17.05%`（`75.70%` 错答精确落在常识记忆值），证明语言先验严重压制真实视觉证据。 [[arXiv]](https://arxiv.org/abs/2505.23941) [[Project]](https://vlmsarebiased.github.io/) [[Code]](https://github.com/anvo25/vlms-are-biased)
+  - **Improving Vision-language Models with Perception-centric Process Reward Models (Perceval)** *(CVPR 2026)* — 抽取图像相关原子声明并做 token 级视觉感知核查与截断重生成，克服传统多数投票同质化盲猜。 [[arXiv]](https://arxiv.org/abs/2604.24583) [[Code]](https://github.com/RUCAIBox/Perceval)
+  - **Monet: Reasoning in Latent Visual Space Beyond Images and Language** *(CVPR 2026)* — 在连续隐视觉空间中进行推理，突破纯文字思维链的感知信息丢失瓶颈。 [[arXiv]](https://arxiv.org/abs/2511.21395) [[Code]](https://github.com/NOVAglow646/Monet)
+- **常用公开测试集与必测指标**：`VLMBias` (`anvo25/vlms-are-biased`)、`MMVP`、`HallusionBench`、`POPE`、`CountBench`；必报 **`Accuracy (%) ↑`**、**`Bias Rate (%) ↓`**（背答案率）与 **`Latency (ms/img) ↓`**。
+- **普通人怎么做**：这几篇说明 VLM 常靠语言常识“猜图”，纠偏比扩参更有效。别碰预训练，直接冻结 2B–8B 开源模型，针对计数、遮挡或方位错觉做免训练空间裁剪、动态对比解码或声明级核查，单卡就能跑通。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/01-vlm-blind-spots/) · [`01_VLM_BlindSpots_ZeroToOne_Lab.ipynb`](./series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/01-vlm-blind-spots/01_VLM_BlindSpots_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/01-vlm-blind-spots/TUTORIAL_0_TO_1.md)
 
 ---
 
 ### 02 · 3D/4D 重建与几何表示
 *从像素到可交互的世界*
 
-- **开源起步**：[VGGT](https://github.com/facebookresearch/vggt) · [DUSt3R](https://github.com/naver/dust3r) · [gsplat](https://github.com/nerfstudio-project/gsplat) · [TRELLIS.2](https://github.com/microsoft/TRELLIS.2)
+- **开源起步**：[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) · [VGGT](https://github.com/facebookresearch/vggt) · [DUSt3R](https://github.com/naver/dust3r) · [gsplat](https://github.com/nerfstudio-project/gsplat) · [TRELLIS.2](https://github.com/microsoft/TRELLIS.2)
 - **代表论文**（另见上方获奖墙 `D4RT`、`O-Voxel`、`SAM 3D`、`Heat Kernel Textures`）：
-  - **ZipMap: Linear-Time Stateful 3D Reconstruction via Test-Time Training** *(CVPR 2026)* — 基于测试时训练的线性时间流式 3D 重建。 [[arXiv]](https://arxiv.org/abs/2603.04385) [[Project]](https://haian-jin.github.io/ZipMap/) [[Code]](https://github.com/haian-jin/ZipMap)
+  - **ZipMap: Linear-Time Stateful 3D Reconstruction via Test-Time Training** *(CVPR 2026)* — 用测试时训练（TTT）快速权重将长序列多视角压缩进固定大小场景隐状态，不到 10 秒重建 700+ 帧（比 $O(N^2)$ 全局注意力快 20 倍以上）。 [[arXiv]](https://arxiv.org/abs/2603.04385) [[Project]](https://haian-jin.github.io/ZipMap/) [[Code]](https://github.com/haian-jin/ZipMap)
   - **LSRM: High-Fidelity Object-Centric Reconstruction via Scaled Context Windows** *(ECCV 2026 HM · Meta)* — 扩展上下文窗口的高保真物体级稀疏重建。 [[arXiv]](https://arxiv.org/abs/2604.05182) [[Project]](https://lzqsd.github.io/LSRM.github.io/) [[Code]](https://github.com/facebookresearch/Large-Sparse-Reconstruction-Model)
-  - **FunRec: Reconstructing Functional 3D Scenes from Egocentric Interaction Videos** *(CVPR 2026)* — 从第一视角交互视频中重建可动关节物体与功能性 3D 场景。 [[arXiv]](https://arxiv.org/abs/2604.05621) [[Project]](https://functionalscenes.github.io/)
-- **普通人怎么做**：风向已从静态慢优化转向流式提速（`ZipMap`）与可动部件恢复（`FunRec`）。别训通用 4D 大底座，拿现成 `DUSt3R` 或 `gsplat` 专攻反光弱纹理补全、日常视频关节物体重建，或单卡改进几何表征。
+  - **FunRec: Reconstructing Functional 3D Scenes from Egocentric Interaction Videos** *(CVPR 2026)* — 从日常第一视角人手交互视频中自动分割可动部件、反演铰链运动学参数并导出仿真兼容的 URDF/USD 模型。 [[arXiv]](https://arxiv.org/abs/2604.05621) [[Project]](https://functionalscenes.github.io/)
+- **常用公开测试集与必测指标**：`NYUv2`、`ETH3D`、`7-Scenes`、`DTU`、`PartNet-Mobility` / `OPDMulti`；必报深度 **`AbsRel ↓ / RMSE (m) ↓ / δ < 1.25 (%) ↑`**、点云 **`Chamfer Distance ↓ / F-Score ↑`**、关节 **`Axis Err (°) ↓`** 与 **`FPS ↑`**。
+- **普通人怎么做**：风向已从静态慢优化转向流式提速（`ZipMap`）与可动部件恢复（`FunRec`）。别训通用 4D 大底座，拿现成几何基座专攻高反光/弱纹理材质修复、日常视频关节数字孪生，或单卡改进底层流形几何表征。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/02-3d-4d-geometry/) · [`02_3D_4D_Geometry_ZeroToOne_Lab.ipynb`](./series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/02-3d-4d-geometry/02_3D_4D_Geometry_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/02-3d-4d-geometry/TUTORIAL_0_TO_1.md)
 
 ---
 
 ### 03 · 能力蒸馏与端侧小模型
 *大模型的能力，小模型来跑*
 
-- **开源起步**：[DINOv3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) · [FLUX](https://github.com/black-forest-labs/flux)
+- **开源起步**：[DINOv2](https://github.com/facebookresearch/dinov2) · [DINOv3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) · [FLUX](https://github.com/black-forest-labs/flux)
 - **代表论文**（另见上方获奖墙 `ChordEdit`）：
-  - **DrivePI: Spatial-aware 4D MLLM for Unified Autonomous Driving Understanding, Perception, Prediction and Planning** *(CVPR 2026)* — 0.5B 空间感知 4D 模型在自动驾驶任务上反超 7B 通用模型。 [[arXiv]](https://arxiv.org/abs/2512.12799) [[Code]](https://github.com/happinesslz/DrivePI)
-  - **GenieDrive: Towards Physics-Aware Driving World Model with 4D Occupancy Guided Video Generation** *(CVPR 2026)* — 仅 3.47M 参数、41 FPS 的物理感知驾驶世界模型。 [[arXiv]](https://arxiv.org/abs/2512.12751) [[Code]](https://github.com/Huster-YZY/GenieDrive)
-  - **Fast-ThinkAct: Efficient Vision-Language-Action Reasoning via Verbalizable Latent Planning** *(CVPR 2026)* — 将显式思维链蒸馏进隐空间规划，推理延迟降低 89.3%。 [[arXiv]](https://arxiv.org/abs/2601.09708) [[Project]](https://jasper0314-huang.github.io/fast-thinkact/)
-- **普通人怎么做**：0.5B 反超 7B、百万参数跑实时，证明大模型在具体任务上冗余极高。最稳的做法是“借大训小”：用冻结大模型提特征或产伪标签，在 1–2 张卡上蒸馏几兆的端侧专精小网络，或做动态 Token 剪枝。
+  - **DrivePI: Spatial-aware 4D MLLM for Unified Autonomous Driving Understanding, Perception, Prediction and Planning** *(CVPR 2026)* — 仅用 `0.5B` 基座融合 4D 空间几何监督即在 nuScenes-QA 上以 `+2.5%` 反超 `7B` 通用模型，碰撞率降低 `70%`，规划误差降低 `32%`。 [[arXiv]](https://arxiv.org/abs/2512.12799) [[Code]](https://github.com/happinesslz/DrivePI)
+  - **GenieDrive: Towards Physics-Aware Driving World Model with 4D Occupancy Guided Video Generation** *(CVPR 2026)* — 紧凑三平面压缩体积减少 `42%`，仅 `3.47M` 参数达到 `41 FPS` 实时推理。 [[arXiv]](https://arxiv.org/abs/2512.12751) [[Code]](https://github.com/Huster-YZY/GenieDrive)
+  - **Fast-ThinkAct: Efficient Vision-Language-Action Reasoning via Verbalizable Latent Planning** *(CVPR 2026)* — 将冗长显式文字思维链蒸馏为紧凑隐空间规划向量，推理延迟最高降低 `89.3%`。 [[arXiv]](https://arxiv.org/abs/2601.09708) [[Project]](https://jasper0314-huang.github.io/fast-thinkact/)
+- **常用公开测试集与必测指标**：`Beans` / `PlantVillage`、`CUB-200`、`CIFAR-100`、`Cityscapes`、`MVTec-AD`；必报 **`Top-1 Acc / mIoU ↑`**、推理部署 **`Params (M) ↓`**、**`FLOPs (G) ↓`**、**`Peak VRAM ↓`** 及 GPU/CPU **`FPS ↑`**（绘帕累托前沿图）。
+- **普通人怎么做**：0.5B 反超 7B、百万参数跑实时，证明大模型在垂直任务上高达九成算力冗余。最稳的做法是“借大训小”：冻结开源大模型做特征关系对齐蒸馏，或在单卡上设计免训练动态视觉 Token 剪枝与单步隐空间传输。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/03-distillation-edge/) · [`03_Distillation_Edge_ZeroToOne_Lab.ipynb`](./series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/03-distillation-edge/03_Distillation_Edge_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/03-distillation-edge/TUTORIAL_0_TO_1.md)
 
 ---
 
 ### 04 · 物理光学与非 RGB 感知
 *RGB 之外还有很多信号*
 
-- **开源起步**：[SAM 3](https://github.com/facebookresearch/sam3) · [DINOv3](https://github.com/facebookresearch/dinov3) · [Event-based Vision Resources](https://github.com/uzh-rpg/event-based_vision_resources)
+- **开源起步**：[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) · [DINOv2/v3](https://github.com/facebookresearch/dinov3) · [SAM 3](https://github.com/facebookresearch/sam3) · [Event-based Vision Resources](https://github.com/uzh-rpg/event-based_vision_resources)
 - **代表论文**：
-  - **Poppy: Polarization-based Plug-and-Play Guidance for Enhancing Monocular Normal Estimation** *(ECCV 2026 HM · Stony Brook)* — 冻结 RGB 底座，用单次偏振物理约束在推理期将法线估计误差降低 23–26%（合成数据）/ 6–16%（真实数据）。 [[arXiv]](https://arxiv.org/abs/2603.27891) [[Project]](https://irnkim.github.io/poppy/) [[Code]](https://github.com/irnkim/poppy)
-  - **Match-Any-Events: Zero-Shot Motion-Robust Feature Matching Across Wide Baselines for Event Cameras** *(ECCV 2026)* — 事件相机宽基线零样本运动鲁棒特征匹配。 [[arXiv]](https://arxiv.org/abs/2604.18744) [[Code]](https://github.com/spikelab-jhu/Match-Any-Events)
-  - **HorizonRelight: Relighting Long-horizon Videos Consistently via Diffusion Transformers** *(ECCV 2026 · NVIDIA)* — 基于扩散 Transformer 的长视频一致重打光。 [[arXiv]](https://arxiv.org/abs/2606.29095) [[Project]](https://research.nvidia.com/labs/sil/projects/horizonrelight/)
-- **普通人怎么做**：`Poppy` 等工作证明非 RGB 模态缺海量数据，从头训不如借基座。没有光学硬件照样能做：直接用公开事件、红外或偏振数据集，把物理成像方程写成免训练约束或轻量适配器接入冻结的 `SAM` / `DINO`。
+  - **Poppy: Polarization-based Plug-and-Play Guidance for Enhancing Monocular Normal Estimation** *(ECCV 2026 Oral & HM · Stony Brook)* — 全程冻结 RGB 基座（0 训练参数），用四向偏振斯托克斯–菲涅尔可微渲染损失在测试时将法线角误差降低 `23–26%`（合成集）/ `6–16%`（真实集）。 [[arXiv]](https://arxiv.org/abs/2603.27891) [[Project]](https://irnkim.github.io/poppy/) [[Code]](https://github.com/irnkim/poppy)
+  - **Match-Any-Events: Zero-Shot Motion-Robust Feature Matching Across Wide Baselines for Event Cameras** *(ECCV 2026 · JHU / UPenn)* — 运动合成框架 + 多时间尺度稀疏事件 Token 选择，零样本宽基线事件匹配精度提升 `+37.7%`。 [[arXiv]](https://arxiv.org/abs/2604.18744) [[Code]](https://github.com/spikelab-jhu/Match-Any-Events)
+  - **HorizonRelight: Relighting Long-horizon Videos Consistently via Diffusion Transformers** *(ECCV 2026 · NVIDIA)* — 基于扩散 Transformer 的长视频跨帧物理光照与阴影一致重打光。 [[arXiv]](https://arxiv.org/abs/2606.29095) [[Project]](https://research.nvidia.com/labs/sil/projects/horizonrelight/)
+- **常用公开测试集与必测指标**：偏振 `DiLiGenT-Pi / DeepSfP / PISR / NeRSP`、事件相机 `DSEC / MVSEC / ECD`、红外可见光 `LLVIP / M3FD`；必报法线 **`MAE (°) ↓ / Median (°) ↓ / % < 11.25° ↑`** 与特征匹配 **`MMA@1–3px (%) ↑`**。
+- **普通人怎么做**：`Poppy` 证明非 RGB 模态缺亿级大集，从头硬训不如借 RGB 基座。没有昂贵光学相机完全不耽误：用“物理前向方程仿真 + 公开真实基准集评测”标准范式，把光学/散射方程写成免训练测试时约束或轻量跨模态适配器。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/04-physics-non-rgb/) · [`04_Physics_NonRGB_ZeroToOne_Lab.ipynb`](./series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/04-physics-non-rgb/04_Physics_NonRGB_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/04-physics-non-rgb/TUTORIAL_0_TO_1.md)
 
 ---
 
@@ -111,23 +121,27 @@
 
 - **开源起步**：[LeRobot](https://github.com/huggingface/lerobot) · [OpenVLA](https://github.com/openvla/openvla) · [Ego-Exo4D](https://github.com/facebookresearch/Ego4d)
 - **代表论文**（另见上方获奖墙 `NitroGen`）：
-  - **VIRAL: Visual Sim-to-Real at Scale for Humanoid Loco-Manipulation** *(CVPR 2026 · NVIDIA)* — 面向人形机器人移动操作的大规模视觉仿真到真机迁移。 [[arXiv]](https://arxiv.org/abs/2511.15200) [[Project]](https://viral-humanoid.github.io/) [[Code]](https://github.com/NVlabs/GR00T-VisualSim2Real)
-  - **EgoEdit: Dataset, Real-Time Streaming Model, and Benchmark for Egocentric Video Editing** *(CVPR 2026 · Snap Research)* — 单卡实时流式第一视角视频编辑与 100k 数据集。 [[arXiv]](https://arxiv.org/abs/2512.06065) [[Code]](https://github.com/snap-research/EgoEdit)
-  - **XR-Poser: Accurate Egocentric Human Motion Estimation for AR/VR** *(CVPR 2026)* — 面向 AR/VR 强遮挡第一视角的人体三维姿态估计。 [[Publications]](https://filipmrc.github.io/publications/)
-- **普通人怎么做**：具身卡点仍在“看懂手物交互”与“仿真迁真机”。没有昂贵真机也能切入：基于 `Ego-Exo4D` 等公开第一视角视频做强遮挡手势与可供性预测，或在开源仿真器里给 `OpenVLA` 做视觉压缩与推理加速。
+  - **VIRAL: Visual Sim-to-Real at Scale for Humanoid Loco-Manipulation** *(CVPR 2026 · NVIDIA)* — 大规模纯视觉域随机化仿真到真机零样本全身操作迁移。 [[arXiv]](https://arxiv.org/abs/2511.15200) [[Project]](https://viral-humanoid.github.io/) [[Code]](https://github.com/NVlabs/GR00T-VisualSim2Real)
+  - **EgoEdit: Dataset, Real-Time Streaming Model, and Benchmark for Egocentric Video Editing** *(CVPR 2026 · Snap Research)* — 构建 `100k` 严格保护双手几何的第一视角手物交互视频对，实现单张 GPU 实时流式自回归推理。 [[arXiv]](https://arxiv.org/abs/2512.06065) [[Code]](https://github.com/snap-research/EgoEdit)
+  - **XR-Poser: Accurate Egocentric Human Motion Estimation for AR/VR** *(CVPR 2026)* — 面向 AR/VR 窄视野与重度自遮挡的人体三维姿态估计及无标注自动打标。 [[Publications]](https://filipmrc.github.io/publications/)
+- **常用公开测试集与必测指标**：第一视角 `Ego-Exo4D / HOI4D / EPIC-KITCHENS / OakInk2`、轻量闭环仿真 `LeRobot PushT / ALOHA Sim / LIBERO`；必报接触功能区 **`Mean L2 (px) ↓ / PCK ↑`**、闭环 **`Success Rate (%) ↑`** 与实时 **`Control Freq (Hz) ↑`**。
+- **普通人怎么做**：具身真正的视觉卡脖子点在“剧烈头动+手部自遮挡感知”、“高频闭环掉帧”与“仿真到真实环境域偏移”。没有机械臂也能发硬核工作：专攻第一视角流式抗遮挡接触点追踪，或在轻量仿真里做 VLA 视觉 Token 剪枝与动作分块提速。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/05-egocentric-embodied/) · [`05_Egocentric_Embodied_ZeroToOne_Lab.ipynb`](./series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/05-egocentric-embodied/05_Egocentric_Embodied_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/05-egocentric-embodied/TUTORIAL_0_TO_1.md)
 
 ---
 
 ### 06 · AI4Science 与专业场景视觉
 *通用模型最不擅长的地方*
 
-- **开源起步**：[MedSAM](https://github.com/bowang-lab/MedSAM) · [SAM 3](https://github.com/facebookresearch/sam3) · [FineVision](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
-- **代表论文**（另见上方获奖墙 `MOVEBENCH`）：
-  - **Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling** *(NeurIPS 2026 Best Paper)* — 将不确定性复核与统计占有率建模引入 AI 辅助生物多样性监测。 [[arXiv]](https://arxiv.org/abs/2609.25657) [[Code]](https://github.com/timmh/acorn)
-  - **MDAE: Masked-Diffusion Autoencoders for 3D Medical Vision Representation Learning** *(CVPR 2026)* — 同时结合空间掩码与扩散加噪的 3D 医学体数据自监督表征学习。 [[PDF]](https://openaccess.thecvf.com/content/CVPR2026/papers/Tu_Masked-Diffusion_Autoencoders_for_3D_Medical_Vision_Representation_Learning_CVPR_2026_paper.pdf) [[Project]](https://jiachentu.github.io/MDAE/)
-  - **Zoom-IQA: Image Quality Assessment with Reliable Region-Aware Reasoning** *(ECCV 2026)* — 区域感知可靠推理的图像质量评价。 [[arXiv]](https://arxiv.org/abs/2601.02918) [[Code]](https://github.com/EthanLiang99/Zoom-IQA)
-  - **FineVision: Open Data Is All You Need** *(NeurIPS 2026 Best Paper · HuggingFaceM4)* — 2400 万条严格去重清洗的开源多模态统一语料。 [[arXiv]](https://arxiv.org/abs/2510.17269) [[Dataset]](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
-- **普通人怎么做**：`Targeted Review` 获奖说明解决真实域漂移与统计可信度比纯堆网络更打动人。结合医学、农业或质检数据，在开源基座上做无标注跨域校准、细微结构保持或不确定性复核，顶会与一区顶刊通吃。
+- **开源起步**：[MedSAM](https://github.com/bowang-lab/MedSAM) (`flaviagiammarino/medsam-vit-base`) · [SAM 3](https://github.com/facebookresearch/sam3) · [FineVision](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
+- **代表论文**（另见上方获奖墙 `MoveBench`）：
+  - **Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling (ACORN)** *(NeurIPS 2026 Best Paper)* — 按下游科学统计参数期望信息增益分配有限专家复核预算，消除大模型跨域假阳性漂移导致的科学结论失真。 [[arXiv]](https://arxiv.org/abs/2609.25657) [[Code]](https://github.com/timmh/acorn)
+  - **MDAE: Masked-Diffusion Autoencoders for 3D Medical Vision Representation Learning** *(CVPR 2026)* — 统一时间条件下并发空间掩码（学宏观解剖结构）与扩散加噪（学细微病灶纹理），显著提升跨模态少样本泛化。 [[PDF]](https://openaccess.thecvf.com/content/CVPR2026/papers/Tu_Masked-Diffusion_Autoencoders_for_3D_Medical_Vision_Representation_Learning_CVPR_2026_paper.pdf) [[Project]](https://jiachentu.github.io/MDAE/)
+  - **Zoom-IQA: Image Quality Assessment with Reliable Region-Aware Reasoning** *(ECCV 2026)* — 不确定性感知 + 局部区域放大推理与 `KL-Coverage` 强化学习质量评估。 [[arXiv]](https://arxiv.org/abs/2601.02918) [[Code]](https://github.com/EthanLiang99/Zoom-IQA)
+  - **FineVision: Open Data Is All You Need** *(NeurIPS 2026 Best Paper · HuggingFaceM4)* — 整合 200+ 来源、去污染清洗的 2400 万条开源多模态语料（185 个子集）。 [[arXiv]](https://arxiv.org/abs/2510.17269) [[Dataset]](https://huggingface.co/datasets/HuggingFaceM4/FineVision)
+- **常用公开测试集与必测指标**：医学 `ISIC / Kvasir-SEG / ACDC`、农林与生态 `PlantDoc / Beans / iWildCam / MoveBench`；必报分割 **`Dice (%) ↑ / IoU (%) ↑ / HD95 ↓`**、科学统计 **`Prevalence/Occupancy RMSE ↓`** 与少样本 **`10-Shot Acc (%) ↑`**。
+- **普通人怎么做**：两篇 NeurIPS 最佳论文花落生态视觉，证明“不确定性量化 + 跨域无偏科学结论”比暴力堆网络更打动顶会。结合课题组医学、农林病虫害、遥感或工业质检数据做免标签测试时校准、靶向专家复核或掩码–去噪双自监督，顶会与中科院一区顶刊（`TMI / COMPAG / RSE / TII`）双栖通吃。
+- **从 0 到 1 实战入口**：[专题首页与 4 页海报](./series/06-ai4science-domain/) · [`06_AI4Science_Domain_ZeroToOne_Lab.ipynb`](./series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb)（[Colab 一键运行](https://colab.research.google.com/github/Qiang-Z/Awesome-CV-2027-Newcomer/blob/main/series/06-ai4science-domain/06_AI4Science_Domain_ZeroToOne_Lab.ipynb)）· [保姆级手册](./series/06-ai4science-domain/TUTORIAL_0_TO_1.md)
 
 ---
 

@@ -106,8 +106,30 @@ git clone https://github.com/huggingface/lerobot.git
 ## 六、新手常见报错急救表（FAQ）
 
 1. **想接真实机器人仿真器（如 `PushT / ALOHA`）又怕 C++ 编译报错怎么办？**：直接装 `pip install lerobot gym-pusht`（纯 2D/轻量物理，无需重型 GPU 光追），把里面的图像观测直接喂给本 Notebook 的 `extract_dino_patch_batch` 与 `TokenCrossAttentionPolicy` 即可无缝升级！
-2. **头动补偿 `F.grid_sample` 方向写反了导致记忆越飘越远？**：注意相机往右转（`+dx`）时，画面里的静态物体往左移（`-dx`），采样网格坐标偏移符号务必与图像像素运动方向一致（`Step 3.1` 已严格对齐）。
+2. **头动补偿 `F.grid_sample` 方向写反了导致记忆越飘越远？**：注意 `F.grid_sample` 执行的是**逆向回溯采样（Backward Warping）**：当相机向右上方偏转 `delta_jitter = (+dx, +dy)` 时，画面中的物体坐标从 $x_{t-1}$ 移到了 $x_t = x_{t-1} - \Delta x$；因此在当前帧网格位置 `gx` 处回查上一帧记忆特征时，对应的源采样坐标必须是 `gx + dx`（`Step 3.1` 已按精确逆向变换对齐）。
 3. **动作分块 `chunk_k` 越大越好吗？**：不是！静态桌面抓取 `K=4~8` 很稳；如果是高速动态避障，开环执行太长动作块会来不及纠偏，可以采用**时序集成（Temporal Ensembling，每步推理并对重叠动作块指数加权平均）**兼顾高频与平滑。
 4. **Token 剪枝把很小的目标工具也误删了怎么办？**：不要只按单一范数硬裁剪！把 `Step 3` 预测出的功能区热力图概率与末端手爪周围邻域作为引导权重叠加到 Token 得分上，就能 100% 保住关键小目标块。
 5. **行为克隆（Behavior Cloning）遇到多模态动作分布平均化（左右绕行撞中间）？**：把 `Step 4.1` 的 `act_out` 线性回归头替换成 4~8 步轻量一维条件流匹配（Flow Matching / Diffusion Policy Action Head，参数量同样不到 `1M`），即可完美拟合多峰动作分布。
 6. **真机视频帧率不一致？**：抽帧时固定按统一时间步长（如 `10 Hz`，每 `0.1s` 一帧）重采样后再送入流式时序记忆模块，保证时序门控物理尺度一致。
+
+---
+
+## 七、第一视角与具身闭环核心公式速查卡及审稿防御指南
+
+### 1. 功能区定位（Affordance）与闭环控制必报公式
+- **亚像素二维空间 Soft-Argmax 坐标期望（`Step 2.1` 可微热力图解码）**：
+  $$p_{u,v} = \frac{\exp(z_{u,v} / \tau)}{\sum_{u',v'} \exp(z_{u',v'} / \tau)}, \qquad (\hat{x}, \hat{y}) = \sum_{u=1}^{G_h}\sum_{v=1}^{G_w} p_{u,v}\,(x_v, y_u)$$
+- **关键点命中率（Percentage of Correct Keypoints, $\mathrm{PCK}@\alpha$ ↑）**：
+  $$\mathrm{PCK}@\alpha = \frac{1}{N}\sum_{i=1}^{N} \mathbb{I}\!\left(\|\hat{\mathbf{x}}_i - \mathbf{x}_i^*\|_2 \le \alpha\right) \times 100\%$$
+  （常取 $\alpha = 14\mathrm{px}$ 对应 1 个 ViT Patch 尺度，或归一化图像对角线的 $0.05$）。
+- **动作分块有效闭环控制频率（Effective Control Frequency, $\mathrm{Hz}$ ↑）**：设单次视觉编码 + $K$ 步动作块解码总耗时为 $T_{\mathrm{infer}}$（秒），则平均每步控制频率为 $\mathrm{Freq} = K / T_{\mathrm{infer}}$。
+
+### 2. 标准四行递进消融表与审稿人高频追问防御
+- **抗遮挡 + 高频 VLA 标准消融表**：
+  1. `Single-Frame Head + 256 Tokens + 1-Step Decode`（慢且在手部遮挡帧失灵）
+  2. `+ Unaligned Temporal GRU Memory`（不加头动位移补偿，证明剧烈头动下历史记忆会拖影错位）
+  3. `+ Egomotion-Aligned Visibility-Gated Memory`（抗遮挡 `PCK` 大幅跃升）
+  4. `+ Background-Prototype Token Pruning (Top-32) + 4-Step Chunking (Full Ours)`（精度保持的同时控制频率 `Hz` 倍增）。
+- **审稿人高频追问防御**：
+  - **Q1**：“你们为什么不用 DINOv2 最后一层的特征 L2 范数来挑 Top-32 显著 Token？” → **回答**：非常好的细节！`Dinov2Model` 输出前经过了全局 `LayerNorm`，所有 Patch 的 L2 模长近似恒定；必须使用 **`[CLS]` 注意力权重** 或像 `Step 4.1` 一样计算 **与边缘背景原型的余弦不相似度 $1 - \cos(\mathbf{f}_i, \bar{\mathbf{f}}_{\mathrm{bg}})$**，才能在任意光照杂波下精准剥离桌面背景块。
+  - **Q2**：“没有真机械臂实验会不会被具身审稿人直接拒稿？” → **回答**：如果你投纯机器人硬件会（ICRA/IROS 机构组）确实常要真机；但如果你投 **CVPR / ECCV / ICCV 的 Egocentric Vision & Embodied Perception 赛道**，用 `Ego-Exo4D / HOI4D` 真实人类第一视角视频 + 标准公开仿真基准（`LIBERO / ManiSkill3 / PushT`）跑出严密消融是完全被主流认可的标准配置。

@@ -102,3 +102,23 @@ git clone https://github.com/ChordEdit/ChordEdit.git
 4. **导出 TorchScript 时报设备不一致错误**：先 `.cpu().eval()` 把模型和 `dummy_input` 统一放到同一设备再 `torch.jit.trace`。
 5. **想换成自己的分类数据集**：按 `my_custom_dataset/class_A/*.jpg`、`class_B/*.jpg` 放好，用 `torchvision.datasets.ImageFolder` 替换 `Step 1.1` 的列表即可直接跑通全套蒸馏与帕累托出图。
 6. **CPU 测速波动大**：测延迟前务必先跑 5–10 次预热（Warm-up），再对 50–100 次推理取均值（`Step 7.1` 已按标准测速规范编写）。
+
+---
+
+## 七、蒸馏与端侧轻量化核心公式速查卡及审稿防御指南
+
+### 1. 混合知识蒸馏与效率核算标准公式
+- **特征对齐 + 温度软标签混合蒸馏总损失（`Step 3.1` 精确实现）**：
+  $$\mathcal{L}_{\mathrm{total}} = (1 - \lambda_{\mathrm{KL}})\,\mathcal{L}_{\mathrm{CE}}(\mathbf{z}_S, y) + \lambda_{\mathrm{KL}}\,T^2\,\mathrm{KL}\!\left(\sigma\!\left(\frac{\mathbf{z}_T}{T}\right)\,\Big\|\,\sigma\!\left(\frac{\mathbf{z}_S}{T}\right)\right) + \lambda_{\mathrm{feat}}\!\left(1 - \frac{\langle P(\mathbf{h}_S), \mathbf{h}_T\rangle}{\|P(\mathbf{h}_S)\|_2\,\|\mathbf{h}_T\|_2}\right)$$
+  其中 $T$ 为蒸馏温度（常用 $2 \sim 4$），乘以 $T^2$ 是为了补偿 Softmax 除以 $T$ 后梯度幅值缩小 $1/T^2$ 的尺度衰减；投影头 $P(\cdot)$ 仅在训练期存在，部署前通过 `DeployableEdgeWrapper` 彻底剥离，推理额外参数开销严格为 **0**。
+- **ViT 动态 Token 剪枝理论计算量节省比**：设总层数为 $L$，在第 $l_p$ 层后仅保留比例 $r \in (0, 1]$ 的图像块，由于 FFN 复杂度为 $O(N)$、自注意力为 $O(N^2)$，剩余 $(L - l_p)$ 层计算量近似缩减至原来的 $r \sim r^2$ 倍（例如 $L=12, l_p=4, r=0.35$ 时，后 8 层算力减少约 **65%–85%**）。
+
+### 2. 标准四行递进消融表与审稿高频追问
+- **端侧蒸馏标准消融表**：
+  1. `TinyStudent (0.28M) Train from Scratch`（基线）
+  2. `+ Soft-Logits KL Distillation Only`（验证类别暗知识增益）
+  3. `+ Cosine Feature Alignment Only`（验证大模型抗背景干扰表征迁移增益）
+  4. `+ Hybrid Feature + Soft-Logits KD (Full Ours)`（完整方法，附 `Deploy Params / FLOPs / GPU & CPU FPS`）。
+- **审稿人高频追问防御**：
+  - **Q1**：“为什么选 `0.28M` 自建小网络，不和 `MobileNetV3-Small / ShuffleNetV2` 在相同 FLOPs 下比？” → **回答**：正式写论文主表时，把 `TinyEdgeStudent`、`MobileNetV3-Small`、`EdgeNeXt-XXS` 都放进同一套蒸馏框架各训一版，证明你的蒸馏机制对不同轻量骨干均能稳定涨点，说服力直接拉满！
+  - **Q2**：“FLOPs 降了但 GPU 上 `Batch=1` 实际 FPS 提升没达到理论倍数怎么办？” → **回答**：小模型在高端 GPU 上跑 `Batch=1` 往往受限于核函数启动开销（Memory/Launch-bound 而非 Compute-bound）。务必像 `Step 7.1` 一样**同步汇报纯 CPU 单线程延迟（或树莓派 / Jetson Orin Nano / ONNX Runtime 端侧实测延迟）**，在真实边缘硬件上算力削减会 1:1 转化为实打实的帧率跃升。

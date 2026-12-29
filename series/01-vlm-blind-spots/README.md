@@ -1,6 +1,6 @@
 # 系列图文 01 · VLM 盲区与测试时增强
 
-[返回主目录](../../README.md)
+[返回主目录](../../README.md) · [第一篇论文实战总指南](../../BEGINNER_RESEARCH_PLAYBOOK.md) · [下一期：02 · 3D/4D 重建与几何表示 →](../02-3d-4d-geometry/README.md)
 
 **模型认得出狗，却数不清腿。**  
 本篇是「2027 CV 方向系列」的第一期，围绕 **VLM 盲区与测试时增强**，精读 *Vision Language Models are Biased* (ICLR 2026)，并结合 CVPR 2026 的 *Perceval* 与 *Monet*，给出一份单卡可跑通的一周最小实验和三个起步选题。

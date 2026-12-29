@@ -103,3 +103,28 @@ git clone https://github.com/facebookresearch/Large-Sparse-Reconstruction-Model.
 4. **Kabsch SVD 算出的旋转矩阵行列式为 `-1`（变成了镜像反射）**：`Step 5.1` 已内置 `if np.linalg.det(R) < 0: Vt[-1, :] *= -1` 反射修正，移植代码时务必保留这三行。
 5. **在 `Step 4` 调大 `TOKENS_PER_FRAME` 或 `Frames (N)` 时爆显存**：这恰恰复现了 $O(N^2)$ 全帧拼接的显存瓶颈！把 `frame_counts` 上限控制在 `128` 以内即可在 15GB T4 上安全对比。
 6. **想换更大的深度底座**：把 `Step 1.1` 下拉框切到 `depth-anything/Depth-Anything-V2-Base-hf` 或 `Large-hf` 即可无缝切换，其余代码一行不用改。
+
+---
+
+## 七、三维视觉核心指标公式速查卡与审稿防御指南
+
+### 1. 单目/多视角深度、点云与关节重建标准指标定义
+写 3D 论文实验章节时，务必与 CVPR/ECCV 社区统一以下精确公式（设有效像素数为 $M$，对齐后预测深度为 $\hat{d}_i$，真值深度为 $d_i^*$）：
+
+- **绝对相对误差（AbsRel ↓）与均方根误差（RMSE ↓）**：
+  $$\mathrm{AbsRel} = \frac{1}{M}\sum_{i=1}^{M}\frac{|\hat{d}_i - d_i^*|}{d_i^*}, \qquad \mathrm{RMSE} = \sqrt{\frac{1}{M}\sum_{i=1}^{M}(\hat{d}_i - d_i^*)^2}$$
+- **阈值内点准确率（$\delta_1 < 1.25$ ↑）**：
+  $$\delta_1 = \frac{1}{M}\sum_{i=1}^{M}\mathbb{I}\!\left(\max\!\left(\frac{\hat{d}_i}{d_i^*},\,\frac{d_i^*}{\hat{d}_i}\right) < 1.25\right) \times 100\%$$
+- **三维点云倒角距离（Chamfer Distance, CD ↓）**：设预测点云 $\mathcal{P}$ 与真值点云 $\mathcal{Q}$，
+  $$\mathrm{CD}(\mathcal{P}, \mathcal{Q}) = \frac{1}{|\mathcal{P}|}\sum_{\mathbf{p}\in\mathcal{P}}\min_{\mathbf{q}\in\mathcal{Q}}\|\mathbf{p}-\mathbf{q}\|_2 + \frac{1}{|\mathcal{Q}|}\sum_{\mathbf{q}\in\mathcal{Q}}\min_{\mathbf{p}\in\mathcal{P}}\|\mathbf{p}-\mathbf{q}\|_2$$
+- **可动关节两项核心误差（`FunRec` 标准）**：① **转轴方向角误差** $\arccos(|\hat{\boldsymbol{\omega}}^\top \boldsymbol{\omega}^*|)$（度 `°`）；② **转轴空间位置距离误差** $\|(\mathbf{I} - \boldsymbol{\omega}^*\boldsymbol{\omega}^{*\top})(\hat{\mathbf{p}}_{\mathrm{hinge}} - \mathbf{p}_{\mathrm{hinge}}^*)\|_2$（厘米 `cm`，已在 `Step 5.1` 完整实现并导出 URDF）。
+
+### 2. 三条深化路线的标准消融表列法与审稿人高频追问
+- **标准四行递进消融模板**（以高反光/弱纹理几何补全为例）：
+  1. `Frozen Backbone Baseline`（全图与难材质子区域 `Trap-ROI RMSE` 分开单列汇报！）
+  2. `+ Bilateral / Uniform Smoothing`（证明普通滤波虽然平滑了高光，但糊掉了真实物体深度边缘）
+  3. `+ Specular/Low-Grad Uncertainty Mask Only`（证明只在失效区释放更新可保护正常纹理区）
+  4. `+ Glare-Ignored Edge-Stopped Propagation (Full Ours)`（证明跨越虚假高光环边界传播邻域几何最关键）。
+- **审稿人高频追问防御**：
+  - **Q1**：“单目最小二乘对齐用了真值深度的全局缩放和平移 $(s, t)$，真实部署没真值怎么定尺度？” → **回答**：评测用 MiDaS 协议是为了剥离全局尺度歧义、纯粹衡量相对几何形状准确度；真实部署（如 `Step 7.1` 或接入 `Depth-Anything-V2-Metric` / 双目基线 / IMU）直接输出绝对米制尺度，本方法的几何修复与铰链反演在任意正尺度下均等变成立。
+  - **Q2**：“Kabsch SVD 遇到背景点混入可动部件掩码时会被离群点拉偏怎么办？” → **回答**：真实视频存在手部遮挡与分割毛刺时，在外层套一个 **100 次随机三点采样的 3D RANSAC 循环**（耗时 `< 2 ms`）剔除离群点后再做全内点 SVD 精化，鲁棒性可立即应对 40%+ 离群噪声。

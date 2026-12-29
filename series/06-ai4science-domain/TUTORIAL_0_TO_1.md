@@ -109,3 +109,27 @@ git clone https://github.com/justinkay/movebench.git
 4. **医学 16-bit DICOM / NIfTI 图像怎么喂给 `MedSAM`？**：先按器官对应的临床窗宽窗位（或 `0.5% ~ 99.5%` 分位数截断）线性归一化到 `[0, 255]` 并复制成三通道 RGB `uint8`，这是官方 `MedSAM` 预处理的标准规范。
 5. **10-shot 线性探针过拟合怎么办？**：少样本探针务必对冻结编码特征先做 `F.normalize(..., dim=-1)` L2 归一化，并加上适度 `weight_decay=1e-2`（或直接使用余弦原型分类器 / Ridge 岭回归），切忌在 10-shot 上解冻整个主干硬训。
 6. **如何同时兼顾 CV 顶会与行业一区顶刊的写作偏好？**：投 CV 顶会重点讲**算法通用性、不确定性理论推导与跨模态消融**；投行业一区顶刊（如 `COMPAG / TMI / RSE`）重点补充**真实采集场景细节、不同生长阶段/设备亚组分析、以及对下游农学/临床决策误差的实际改善（如 `Step 4` 的发病率无偏估计）**。
+
+---
+
+## 七、专业分割与无偏科学统计公式速查卡及审稿防御指南
+
+### 1. 医学/农林分割与 `ACORN` 无偏估计标准数学公式
+- **重叠度（Dice / IoU ↑）与 95% 豪斯多夫边界距离（HD95 ↓，`Step 1.1` 已完整实现）**：
+  $$\mathrm{Dice}(P, G) = \frac{2|P \cap G|}{|P| + |G|}, \qquad \mathrm{IoU}(P, G) = \frac{|P \cap G|}{|P \cup G|}$$
+  $$\mathrm{HD95}(\partial P, \partial G) = \mathrm{Percentile}_{95}\!\left(\left\{\min_{\mathbf{g}\in\partial G}\|\mathbf{p}-\mathbf{g}\|_2 : \mathbf{p}\in\partial P\right\} \cup \left\{\min_{\mathbf{p}\in\partial P}\|\mathbf{g}-\mathbf{p}\|_2 : \mathbf{g}\in\partial G\right\}\right)$$
+  （切记：投 `IEEE TMI / MedIA / COMPAG` 时，`Dice` 与 `HD95` 一对互补指标缺一不可——`Dice` 看主体面积重叠，`HD95` 看病灶毛刺边界是否越界！）。
+- **`ACORN` 风格广义差分重要性无偏估计量（Generalized Difference / Hansen-Hurwitz Estimator）**：
+  设总普查样本数为 $N$，AI 原始预测分数为 $\hat{p}_i$，按靶向抽样概率分布 $\sum_{i=1}^N q_i = 1$（$q_i > 0$）有放回抽取 $m$ 个样本交由专家复核真实标签 $y_{i_k} \in \{0, 1\}$，则总体真实阳性率 $\theta^* = \frac{1}{N}\sum_{i=1}^N y_i$ 的严格无偏估计为：
+  $$\hat{\theta}_{\mathrm{ACORN}} = \frac{1}{N}\sum_{i=1}^{N}\hat{p}_i + \frac{1}{m}\sum_{k=1}^{m}\frac{y_{i_k} - \hat{p}_{i_k}}{N \cdot q_{i_k}}, \qquad \mathbb{E}[\hat{\theta}_{\mathrm{ACORN}}] = \theta^*$$
+  理论最优抽样分布满足 $q_i^* \propto \sqrt{\mathbb{E}[(Y_i - \hat{p}_i)^2]}$——即**预测越不确定、或跨域假阳性风险越高的站点，越值得分配专家复核概率**！
+
+### 2. 标准递进消融表与审稿人高频追问防御
+- **跨域专业分割标准四行消融表**：
+  1. `Source-Pretrained MedSAM Direct Transfer`（汇报 `Dice ↑`, `IoU ↑`, `HD95 ↓`）
+  2. `+ Homomorphic Bias-Field Normalization Only`（消除设备磁场/大田光照阴影偏场）
+  3. `+ Uniform Multi-Jitter Box Averaging`（缓解检测框漂移，但未区分好框与坏框）
+  4. `+ Shannon-Entropy Uncertainty-Weighted Fusion (Full Ours)`（低熵高确信掩码主导融合，边界 `HD95` 显著下降）。
+- **审稿人高频追问防御**：
+  - **Q1**：“低香农熵一定代表分割正确吗？如果模型在错误伪影上过度自信（Overconfident Low Entropy）怎么办？” → **回答**：这就是为什么必须先做第 1 步同态低频偏场消除 + 围绕检测框对称约束采样范围！同时在论文讨论部分可进一步结合 **候选框之间的两两预测一致性（Pairwise IoU Consensus Weighting）** 与单框熵联合加权，彻底杜绝孤立伪影框过度自信。
+  - **Q2**：“在临床或农田做 10-shot 实验，不同抽到的 10 张图方差很大，结果可信吗？” → **回答**：所有 5-shot / 10-shot 专业视觉实验严禁只跑 1 次划分！必须用 **5 个不同随机种子独立抽样 5 组支撑集（Support Splits），汇报 `Mean ± Std` 并做配对 Wilcoxon 符号秩检验（$p < 0.05$）**，这是医学与农林一区顶刊审稿的黄金标准。
